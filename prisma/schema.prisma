@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  sites        Site[]
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Site {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  domain    String   @unique
+  name      String
+  timezone  String   @default("UTC")
+  createdAt DateTime @default(now())
+  events    Event[]
+  goals     Goal[]
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  siteId      String
+  site        Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  sessionId   String
+  visitorId   String
+  name        String   // "pageview" or custom event name
+  url         String?  // page path
+  referrer    String?  // referrer host (normalized)
+  refSource   String?  // human-readable source (Google, Twitter, Direct...)
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  country     String?  // ISO country code
+  city        String?
+  browser     String?
+  os          String?
+  device      String?  // Desktop / Mobile / Tablet
+  screen      String?  // e.g. 1920x1080
+  createdAt   DateTime @default(now())
+  ts          Int      // epoch seconds for fast SQL aggregation
+
+  @@index([siteId, createdAt])
+  @@index([siteId, name, createdAt])
+  @@index([siteId, ts])
+  @@index([sessionId])
+  @@index([visitorId])
+}
+
+model Goal {
+  id     String @id @default(cuid())
+  siteId String
+  site   Site   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  name   String // display name, e.g. "Signup"
+  type   String // "event" | "page"
+  target String // event name or path prefix
+}
