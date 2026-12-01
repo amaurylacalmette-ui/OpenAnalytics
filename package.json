@@ -38,5 +38,14 @@
     "eslint-config-next": "^16.1.1",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amaurylacalmette-ui/OpenAnalytics.git"
+  },
+  "bugs": {
+    "url": "https://github.com/amaurylacalmette-ui/OpenAnalytics/issues"
+  },
+  "homepage": "https://github.com/amaurylacalmette-ui/OpenAnalytics#readme"
 }
